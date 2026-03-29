@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaperQA - 学术知识管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        .panel {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .panel h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        input[type="file"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .result.success {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+        
+        .result.error {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+        
+        .result.loading {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            color: #1565c0;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+        
+        .status.ok {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .status.error {
+            background: #f44336;
+            color: white;
+        }
+        
+        .papers-list {
+            margin-top: 15px;
+        }
+        
+        .paper-item {
+            background: #f9f9f9;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+        }
+        
+        .paper-item strong {
+            color: #333;
+        }
+        
+        .paper-item small {
+            color: #999;
+            display: block;
+            margin-top: 5px;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .chat-messages {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        
+        .message {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        
+        .message.user {
+            background: #e3f2fd;
+            text-align: right;
+            color: #1565c0;
+        }
+        
+        .message.assistant {
+            background: #f5f5f5;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 PaperQA</h1>
+            <p>学术知识管理系统 - 后端功能测试</p>
+        </div>
+        
+        <div class="content">
+            <!-- 健康检查 -->
+            <div class="panel">
+                <h2>🏥 健康检查</h2>
+                <button onclick="checkHealth()">检查服务状态</button>
+                <div id="healthResult" class="result" style="display:none;"></div>
+            </div>
+            
+            <!-- 论文管理 -->
+            <div class="panel">
+                <h2>📄 论文管理</h2>
+                <div class="form-group">
+                    <label>上传论文 PDF</label>
+                    <input type="file" id="pdfFile" accept=".pdf">
+                </div>
+                <div class="form-group">
+                    <label>论文标题（可选，留空则自动提取）</label>
+                    <input type="text" id="paperTitle" placeholder="如：Attention is All You Need">
+                </div>
+                <div class="form-group">
+                    <label>作者（可选，留空则自动提取）</label>
+                    <input type="text" id="paperAuthors" placeholder="如：Vaswani et al.">
+                </div>
+                <div class="form-group">
+                    <label>年份（可选，留空则自动提取）</label>
+                    <input type="number" id="paperYear" placeholder="如：2017" min="1900" max="2100">
+                </div>
+                <button onclick="uploadPaper()">上传论文</button>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>论文列表</label>
+                    <button onclick="listPapers()">获取论文列表</button>
+                </div>
+                <div class="form-group" style="margin-top: 15px; border-top: 1px solid #e0e0e0; padding-top: 15px;">
+                    <label>编辑论文信息（输入论文 ID）</label>
+                    <input type="number" id="editPaperId" placeholder="输入论文 ID" min="1">
+                    <button onclick="loadPaperInfo()" style="margin-top: 5px;">加载论文信息</button>
+                </div>
+                <div class="form-group">
+                    <label>新标题</label>
+                    <input type="text" id="editPaperTitle" placeholder="修改标题">
+                </div>
+                <div class="form-group">
+                    <label>新作者</label>
+                    <input type="text" id="editPaperAuthors" placeholder="修改作者">
+                </div>
+                <div class="form-group">
+                    <label>新年份</label>
+                    <input type="number" id="editPaperYear" placeholder="修改年份" min="1900" max="2100">
+                </div>
+                <button onclick="updatePaperInfo()">更新论文信息</button>
+                <div class="form-group" style="margin-top: 15px; border-top: 1px solid #e0e0e0; padding-top: 15px;">
+                    <label>删除论文（输入论文 ID）</label>
+                    <input type="number" id="deletePaperId" placeholder="输入要删除的论文 ID" min="1">
+                    <button onclick="deletePaper()" style="margin-top: 5px; background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);">删除论文</button>
+                </div>
+                <div id="papersResult" class="result" style="display:none;"></div>
+            </div>
+            
+            <!-- 笔记管理 -->
+            <div class="panel">
+                <h2>📝 笔记管理</h2>
+                <div class="form-group">
+                    <label>论文 ID</label>
+                    <input type="number" id="notesPaperId" placeholder="输入论文 ID，如：1" min="1">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <button onclick="generateNoteDraft()">生成笔记草稿</button>
+                    <button onclick="loadNote()" style="margin-left: 10px;">读取已有笔记</button>
+                </div>
+                <div class="form-group">
+                    <label>笔记内容</label>
+                    <textarea id="noteContent" placeholder="笔记内容将显示在这里，可以编辑后保存或更新"></textarea>
+                </div>
+                <div>
+                    <button onclick="saveNote()">保存笔记</button>
+                    <button onclick="updateNote()" style="margin-left: 10px;">更新笔记</button>
+                    <button onclick="deleteNote()" style="margin-left: 10px; background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);">删除笔记</button>
+                </div>
+                <div id="notesResult" class="result" style="display:none;"></div>
+            </div>
+            
+            <!-- 语义检索 -->
+            <div class="panel">
+                <h2>🔍 语义检索</h2>
+                <div class="form-group">
+                    <label>查询文本</label>
+                    <input type="text" id="searchQuery" placeholder="输入查询内容，如：Transformer 注意力机制">
+                </div>
+                <button onclick="semanticSearch()">检索</button>
+                <div id="searchResult" class="result" style="display:none;"></div>
+            </div>
+            
+            <!-- 智能对话 -->
+            <div class="panel full-width">
+                <h2>💬 智能对话</h2>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="form-group">
+                    <input type="text" id="chatInput" placeholder="输入问题..." onkeypress="if(event.key==='Enter') chatWithAgent()">
+                </div>
+                <button onclick="chatWithAgent()">发送</button>
+                <div id="chatResult" class="result" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        function showResult(elementId, message, isError = false, isLoading = false) {
+            const elem = document.getElementById(elementId);
+            elem.textContent = message;
+            elem.style.display = 'block';
+            elem.className = 'result';
+            if (isError) elem.classList.add('error');
+            if (isLoading) elem.classList.add('loading');
+            else if (!isError) elem.classList.add('success');
+        }
+        
+        async function checkHealth() {
+            try {
+                showResult('healthResult', '检查中...', false, true);
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                showResult('healthResult', `✅ 服务正常\n${JSON.stringify(data, null, 2)}`);
+            } catch (error) {
+                showResult('healthResult', `❌ 服务异常\n${error.message}`, true);
+            }
+        }
+        
+        async function uploadPaper() {
+            const fileInput = document.getElementById('pdfFile');
+            const titleInput = document.getElementById('paperTitle');
+            const authorsInput = document.getElementById('paperAuthors');
+            const yearInput = document.getElementById('paperYear');
+            
+            if (!fileInput.files.length) {
+                showResult('papersResult', '❌ 请选择 PDF 文件', true);
+                return;
+            }
+            
+            try {
+                showResult('papersResult', '上传中...', false, true);
+                
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                
+                // 只有用户输入了才添加到表单
+                if (titleInput.value.trim()) {
+                    formData.append('title', titleInput.value.trim());
+                }
+                if (authorsInput.value.trim()) {
+                    formData.append('authors', authorsInput.value.trim());
+                }
+                if (yearInput.value) {
+                    formData.append('year', yearInput.value);
+                }
+                
+                const response = await fetch(`${API_BASE}/api/papers/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '上传失败');
+                }
+                
+                const paper = await response.json();
+                showResult('papersResult', `✅ 论文上传成功！\n\nID: ${paper.id}\n标题: ${paper.title}\n作者: ${paper.authors || '未知'}\n年份: ${paper.year || '未知'}\n\n摘要:\n${paper.summary || '无'}`);
+                
+                // 清空输入框
+                fileInput.value = '';
+                titleInput.value = '';
+                authorsInput.value = '';
+                yearInput.value = '';
+                
+                // 自动刷新论文列表
+                setTimeout(listPapers, 1000);
+            } catch (error) {
+                showResult('papersResult', `❌ 上传失败\n${error.message}`, true);
+            }
+        }
+        
+        async function listPapers() {
+            try {
+                showResult('papersResult', '加载中...', false, true);
+                const response = await fetch(`${API_BASE}/api/papers/`);
+                const papers = await response.json();
+                
+                if (papers.length === 0) {
+                    showResult('papersResult', '暂无论文，请先上传');
+                } else {
+                    let html = `找到 ${papers.length} 篇论文：\n\n`;
+                    papers.forEach((p, i) => {
+                        html += `${i+1}. [ID: ${p.id}]\n   标题: ${p.title}\n   作者: ${p.authors || '未知'}\n   年份: ${p.year || '未知'}\n\n`;
+                    });
+                    showResult('papersResult', html);
+                }
+            } catch (error) {
+                showResult('papersResult', `❌ 获取失败\n${error.message}`, true);
+            }
+        }
+        
+        async function loadPaperInfo() {
+            const paperId = document.getElementById('editPaperId').value.trim();
+            if (!paperId) {
+                showResult('papersResult', '❌ 请输入论文 ID', true);
+                return;
+            }
+            
+            try {
+                showResult('papersResult', '加载中...', false, true);
+                const response = await fetch(`${API_BASE}/api/papers/${paperId}`);
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '加载失败');
+                }
+                
+                const paper = await response.json();
+                document.getElementById('editPaperTitle').value = paper.title || '';
+                document.getElementById('editPaperAuthors').value = paper.authors || '';
+                document.getElementById('editPaperYear').value = paper.year || '';
+                
+                showResult('papersResult', `✅ 论文信息加载成功！\n\n当前信息：\n标题: ${paper.title}\n作者: ${paper.authors || '未知'}\n年份: ${paper.year || '未知'}\n\n可以修改后点击"更新论文信息"`);
+            } catch (error) {
+                showResult('papersResult', `❌ 加载失败\n${error.message}`, true);
+            }
+        }
+        
+        async function updatePaperInfo() {
+            const paperId = document.getElementById('editPaperId').value.trim();
+            const title = document.getElementById('editPaperTitle').value.trim();
+            const authors = document.getElementById('editPaperAuthors').value.trim();
+            const year = document.getElementById('editPaperYear').value;
+            
+            if (!paperId) {
+                showResult('papersResult', '❌ 请输入论文 ID', true);
+                return;
+            }
+            
+            if (!title && !authors && !year) {
+                showResult('papersResult', '❌ 请至少修改一个字段', true);
+                return;
+            }
+            
+            try {
+                showResult('papersResult', '更新中...', false, true);
+                
+                const params = new URLSearchParams();
+                if (title) params.append('title', title);
+                if (authors) params.append('authors', authors);
+                if (year) params.append('year', year);
+                
+                const response = await fetch(`${API_BASE}/api/papers/${paperId}?${params}`, {
+                    method: 'PUT'
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '更新失败');
+                }
+                
+                const paper = await response.json();
+                showResult('papersResult', `✅ 论文信息更新成功！\n\n新信息：\n标题: ${paper.title}\n作者: ${paper.authors || '未知'}\n年份: ${paper.year || '未知'}`);
+                
+                // 清空编辑框
+                document.getElementById('editPaperId').value = '';
+                document.getElementById('editPaperTitle').value = '';
+                document.getElementById('editPaperAuthors').value = '';
+                document.getElementById('editPaperYear').value = '';
+                
+                // 自动刷新论文列表
+                setTimeout(listPapers, 1000);
+            } catch (error) {
+                showResult('papersResult', `❌ 更新失败\n${error.message}`, true);
+            }
+        }
+        
+        async function deletePaper() {
+            const paperId = document.getElementById('deletePaperId').value.trim();
+            if (!paperId) {
+                showResult('papersResult', '❌ 请输入要删除的论文 ID', true);
+                return;
+            }
+            
+            if (!confirm(`确定要删除论文 ID ${paperId} 吗？\n\n此操作将删除：\n- PDF 文件\n- 笔记文件\n- 向量索引\n- 数据库记录\n\n此操作不可恢复！`)) {
+                return;
+            }
+            
+            try {
+                showResult('papersResult', '删除中...', false, true);
+                const response = await fetch(`${API_BASE}/api/papers/${paperId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '删除失败');
+                }
+                
+                const data = await response.json();
+                showResult('papersResult', `✅ 论文删除成功！\n\n已删除：\n- PDF 文件\n- 笔记文件\n- 向量索引\n- 数据库记录`);
+                
+                document.getElementById('deletePaperId').value = '';
+                
+                // 自动刷新论文列表
+                setTimeout(listPapers, 1000);
+            } catch (error) {
+                showResult('papersResult', `❌ 删除失败\n${error.message}`, true);
+            }
+        }
+        
+        async function generateNoteDraft() {
+            const paperId = document.getElementById('notesPaperId').value.trim();
+            if (!paperId) {
+                showResult('notesResult', '❌ 请输入论文 ID', true);
+                return;
+            }
+            
+            try {
+                showResult('notesResult', '生成笔记中...', false, true);
+                const response = await fetch(`${API_BASE}/api/notes/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paper_id: parseInt(paperId) })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '生成失败');
+                }
+                
+                const data = await response.json();
+                document.getElementById('noteContent').value = data.note_draft;
+                showResult('notesResult', `✅ 笔记草稿生成成功！\n\n已加载到下方文本框，可以编辑后保存`);
+            } catch (error) {
+                showResult('notesResult', `❌ 生成失败\n${error.message}`, true);
+            }
+        }
+        
+        async function loadNote() {
+            const paperId = document.getElementById('notesPaperId').value.trim();
+            if (!paperId) {
+                showResult('notesResult', '❌ 请输入论文 ID', true);
+                return;
+            }
+            
+            try {
+                showResult('notesResult', '读取笔记中...', false, true);
+                const response = await fetch(`${API_BASE}/api/notes/${paperId}`);
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '读取失败');
+                }
+                
+                const data = await response.json();
+                document.getElementById('noteContent').value = data.note_content;
+                showResult('notesResult', `✅ 笔记读取成功！\n\n论文: ${data.paper_title}\n\n已加载到下方文本框，可以编辑后点击"更新笔记"保存修改`);
+            } catch (error) {
+                showResult('notesResult', `❌ 读取失败\n${error.message}`, true);
+            }
+        }
+        
+        async function saveNote() {
+            const paperId = document.getElementById('notesPaperId').value.trim();
+            const noteContent = document.getElementById('noteContent').value.trim();
+            
+            if (!paperId) {
+                showResult('notesResult', '❌ 请输入论文 ID', true);
+                return;
+            }
+            
+            if (!noteContent) {
+                showResult('notesResult', '❌ 请输入笔记内容', true);
+                return;
+            }
+            
+            try {
+                showResult('notesResult', '保存笔记中...', false, true);
+                const response = await fetch(`${API_BASE}/api/notes/${paperId}/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ note_content: noteContent })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '保存失败');
+                }
+                
+                const data = await response.json();
+                showResult('notesResult', `✅ 笔记保存成功！\n\n保存位置: ${data.note_path}\n\n笔记已向量化并建立索引`);
+            } catch (error) {
+                showResult('notesResult', `❌ 保存失败\n${error.message}`, true);
+            }
+        }
+        
+        async function updateNote() {
+            const paperId = document.getElementById('notesPaperId').value.trim();
+            const noteContent = document.getElementById('noteContent').value.trim();
+            
+            if (!paperId) {
+                showResult('notesResult', '❌ 请输入论文 ID', true);
+                return;
+            }
+            
+            if (!noteContent) {
+                showResult('notesResult', '❌ 请输入笔记内容', true);
+                return;
+            }
+            
+            try {
+                showResult('notesResult', '更新笔记中...', false, true);
+                const response = await fetch(`${API_BASE}/api/notes/${paperId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ note_content: noteContent })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '更新失败');
+                }
+                
+                const data = await response.json();
+                showResult('notesResult', `✅ 笔记更新成功！\n\n向量索引已重新建立，检索结果将基于最新内容`);
+            } catch (error) {
+                showResult('notesResult', `❌ 更新失败\n${error.message}`, true);
+            }
+        }
+        
+        async function deleteNote() {
+            const paperId = document.getElementById('notesPaperId').value.trim();
+            if (!paperId) {
+                showResult('notesResult', '❌ 请输入论文 ID', true);
+                return;
+            }
+            
+            if (!confirm(`确定要删除论文 ID ${paperId} 的笔记吗？\n\n此操作将删除：\n- 笔记文件\n- 向量索引\n\n论文本身不会被删除\n\n此操作不可恢复！`)) {
+                return;
+            }
+            
+            try {
+                showResult('notesResult', '删除笔记中...', false, true);
+                const response = await fetch(`${API_BASE}/api/notes/${paperId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '删除失败');
+                }
+                
+                const data = await response.json();
+                showResult('notesResult', `✅ 笔记删除成功！\n\n已删除：\n- 笔记文件\n- 向量索引\n\n论文本身保留，可以重新生成笔记`);
+                
+                document.getElementById('noteContent').value = '';
+            } catch (error) {
+                showResult('notesResult', `❌ 删除失败\n${error.message}`, true);
+            }
+        }
+        
+        async function semanticSearch() {
+            const query = document.getElementById('searchQuery').value.trim();
+            if (!query) {
+                showResult('searchResult', '❌ 请输入查询文本', true);
+                return;
+            }
+            
+            try {
+                showResult('searchResult', '检索中...', false, true);
+                const response = await fetch(`${API_BASE}/api/search/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, top_k: 3 })
+                });
+                const results = await response.json();
+                
+                if (results.length === 0) {
+                    showResult('searchResult', '未找到相关内容');
+                } else {
+                    let html = `找到 ${results.length} 条相关内容：\n\n`;
+                    results.forEach((r, i) => {
+                        html += `${i+1}. 论文: ${r.paper_title} (ID: ${r.paper_id})\n   相似度: ${(r.score * 100).toFixed(1)}%\n   内容: ${r.content.substring(0, 100)}...\n\n`;
+                    });
+                    showResult('searchResult', html);
+                }
+            } catch (error) {
+                showResult('searchResult', `❌ 检索失败\n${error.message}`, true);
+            }
+        }
+        
+        async function chatWithAgent() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            // 添加用户消息到聊天框
+            const chatMessages = document.getElementById('chatMessages');
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.textContent = message;
+            chatMessages.appendChild(userMsg);
+            input.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                showResult('chatResult', '处理中...', false, true);
+                const response = await fetch(`${API_BASE}/api/chat/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: 'web_test_session',
+                        message: message
+                    })
+                });
+                const data = await response.json();
+                
+                // 添加助手回复到聊天框
+                const assistantMsg = document.createElement('div');
+                assistantMsg.className = 'message assistant';
+                assistantMsg.textContent = data.response;
+                chatMessages.appendChild(assistantMsg);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                showResult('chatResult', `✅ 回复成功\n\n${data.response}`);
+            } catch (error) {
+                showResult('chatResult', `❌ 对话失败\n${error.message}`, true);
+            }
+        }
+        
+        // 页面加载时检查服务
+        window.addEventListener('load', () => {
+            checkHealth();
+        });
+    </script>
+</body>
+</html>

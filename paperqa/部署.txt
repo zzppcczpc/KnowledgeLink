@@ -1,0 +1,7 @@
+创建一个conda，安装python3.9
+然后执行pip install -r requirement.txt
+然后输入http://localhost:8000/进入一个测试界面
+
+QT
+直接打开qt5_client里的PaperQA.pro文件，我的qt代码是在Qtcreator里写的，MinGW 32-bit
+
